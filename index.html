@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UIFormer Enhancement</title>
+
+<style>
+
+body {
+    font-family: Arial;
+    background-image: url("{{ url_for('static', filename='background.jpg') }}");
+    background-size: cover;
+    text-align: center;
+    color: white;
+}
+
+.container {
+    background: rgba(0,0,0,0.8);
+    width: 90%;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.big-btn {
+    width: 280px;
+    padding: 15px;
+    font-size: 18px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background-color: #ff4081;
+    color: white;
+}
+
+.big-btn:hover {
+    background-color: #e91e63;
+}
+
+.section {
+    display: none;
+    margin-top: 20px;
+    background: #fff3cd;
+    color: black;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.images {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.image-box img {
+    width: 300px;
+    border-radius: 10px;
+}
+
+</style>
+
+<script>
+function showSection(id) {
+    document.getElementById("metrics").style.display = "none";
+    document.getElementById("issues").style.display = "none";
+    document.getElementById("graph").style.display = "none";
+
+    document.getElementById(id).style.display = "block";
+}
+</script>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>UIFormer: Underwater Image Enhancement</h1>
+
+<form action="/upload" method="POST" enctype="multipart/form-data">
+    <input type="file" name="image" required><br><br>
+    <button class="big-btn" type="submit">Enhance Image</button>
+</form>
+
+{% if enhanced %}
+
+<div class="images">
+
+    <div class="image-box">
+        <h2>Original Image</h2>
+        <img src="{{ url_for('static', filename='uploaded/' + enhanced.replace('enhanced_','')) }}">
+    </div>
+
+    <div class="image-box">
+        <h2>Enhanced Image</h2>
+        <img src="{{ url_for('static', filename='output/' + enhanced) }}">
+    </div>
+
+</div>
+
+<br>
+
+<button class="big-btn" onclick="showSection('metrics')">
+Show SSIM / MSE / PSNR
+</button>
+
+<button class="big-btn" onclick="showSection('issues')">
+Show Detected Issues
+</button>
+
+<button class="big-btn" onclick="showSection('graph')">
+Show graph
+</button>
+
+<br>
+
+<a href="{{ url_for('static', filename='output/' + enhanced) }}" download>
+    <button class="big-btn">Download Enhanced Image</button>
+</a>
+
+<div id="metrics" class="section">
+    <h3>Image Quality Metrics</h3>
+    <p><b>SSIM:</b> {{ ssim }} %</p>
+    <p><b>MSE:</b> {{ mse }}</p>
+    <p><b>PSNR:</b> {{ psnr }} dB</p>
+</div>
+
+<div id="issues" class="section">
+    <h3>Detected Issues</h3>
+    <ul>
+        {% for issue in issues %}
+        <li>{{ issue }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div id="graph" class="section">
+    <h3>Graph Analysis</h3>
+    <img src="{{ url_for('static', filename='output/graph.png') }}" width="400">
+</div>
+
+{% endif %}
+
+</div>
+</body>
+</html>
